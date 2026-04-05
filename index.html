@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saúde Conectada - Agendamentos e Bem-Estar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2d6a4f;
+            --accent-green:  #52b788;
+            --light-green:   #d8f3dc;
+            --dark-green:    #1b4332;
+        }
+
+        body { font-family:'Inter',sans-serif; background:#f8fafc; color:#1f2937; scroll-behavior:smooth; }
+
+        .font-serif-display { font-family:'Playfair Display',serif; }
+
+        /* ── Fade ── */
+        .fade-in { animation:fadeIn .6s ease-out forwards; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ── Hero gradiente moderno ── */
+        .hero-gradient {
+            background: linear-gradient(135deg,
+                #0f2027 0%,
+                #1b4332 35%,
+                #2d6a4f 60%,
+                #1a3a5c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-gradient::before {
+            content:'';
+            position:absolute; inset:0;
+            background:
+                radial-gradient(ellipse 80% 60% at 70% 40%, rgba(82,183,136,.25) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 10% 80%, rgba(29,109,211,.18) 0%, transparent 55%);
+            pointer-events:none;
+        }
+        /* partículas decorativas */
+        .hero-gradient::after {
+            content:'';
+            position:absolute; inset:0;
+            background-image:
+                radial-gradient(circle 2px at 20% 30%, rgba(255,255,255,.18) 0%, transparent 100%),
+                radial-gradient(circle 1px at 75% 60%, rgba(255,255,255,.12) 0%, transparent 100%),
+                radial-gradient(circle 3px at 50% 80%, rgba(82,183,136,.25) 0%, transparent 100%),
+                radial-gradient(circle 1px at 85% 20%, rgba(255,255,255,.15) 0%, transparent 100%);
+            pointer-events:none;
+        }
+
+        /* ── Glassmorphism cards ── */
+        .glass-card {
+            background: rgba(255,255,255,.72);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.55);
+            box-shadow: 0 8px 32px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+            transition: all .3s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255,255,255,.9);
+            box-shadow: 0 20px 50px rgba(45,106,79,.15), 0 2px 8px rgba(0,0,0,.06);
+            transform: translateY(-5px);
+        }
+
+        /* Soft UI (neumorphism suave) para cards de serviço */
+        .soft-card {
+            background: #f0f4f8;
+            box-shadow: 6px 6px 16px rgba(163,177,198,.5), -6px -6px 16px rgba(255,255,255,.8);
+            border: 1px solid rgba(255,255,255,.6);
+            transition: all .3s ease;
+        }
+        .soft-card:hover {
+            box-shadow: 10px 10px 24px rgba(163,177,198,.6), -4px -4px 12px rgba(255,255,255,.9);
+            transform: translateY(-4px);
+        }
+
+        /* ── Mosaico de notícias ── */
+        .mosaic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: 1.25rem;
+        }
+        .mosaic-main  { grid-column: 1; grid-row: 1 / 3; }
+        .mosaic-top   { grid-column: 2; grid-row: 1; }
+        .mosaic-bot   { grid-column: 2; grid-row: 2; }
+        .mosaic-right { grid-column: 3; grid-row: 1 / 3; }
+
+        @media (max-width:1023px) {
+            .mosaic-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
+            .mosaic-main  { grid-column:1 / 3; grid-row:auto; }
+            .mosaic-top, .mosaic-bot, .mosaic-right { grid-column:auto; grid-row:auto; }
+        }
+        @media (max-width:639px) {
+            .mosaic-grid { grid-template-columns:1fr; }
+            .mosaic-main, .mosaic-top, .mosaic-bot, .mosaic-right { grid-column:1; grid-row:auto; }
+        }
+
+        .news-img { width:100%; object-fit:cover; display:block; }
+        .mosaic-main .news-img  { height:100%; min-height:380px; }
+        .mosaic-top .news-img   { height:180px; }
+        .mosaic-bot .news-img   { height:160px; }
+        .mosaic-right .news-img { height:100%; min-height:380px; }
+
+        /* ── Category badge ── */
+        .cat-badge { display:inline-flex; align-items:center; gap:4px; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; padding:3px 10px; border-radius:999px; }
+
+        /* ── Leitura de cards ── */
+        .read-more { display:inline-flex; align-items:center; gap:6px; font-size:.8rem; font-weight:700; color:var(--primary-green); transition:gap .2s; }
+        .read-more:hover { gap:10px; }
+
+        /* ── Navbar ── */
+        .sticky-header { position:sticky; top:0; z-index:50; }
+
+        /* ── Btn primary ── */
+        .btn-primary { background:var(--primary-green); transition:all .3s; }
+        .btn-primary:hover { background:var(--accent-green); transform:translateY(-2px); }
+
+        .rounded-custom { border-radius:6px; }
+        .card-shadow { box-shadow:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px -1px rgba(0,0,0,.04); }
+
+        /* ── Modal ── */
+        .modal-overlay { display:none; backdrop-filter:blur(6px); }
+        .modal-overlay.active { display:flex; }
+
+        /* ── Service views ── */
+        .service-view { display:none; }
+        .service-view.active { display:block; }
+
+        /* ── Admin ── */
+        #admin-panel { display:none; }
+        #admin-panel.active { display:block; }
+        @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+        .pulse-dot { animation:pulse-dot 1.5s infinite; }
+
+        /* tag highlight */
+        .tag-hl {
+            display:inline-block; font-size:.65rem; font-weight:700; text-transform:uppercase;
+            letter-spacing:.08em; padding:3px 12px; border-radius:999px;
+            background:var(--light-green); color:var(--primary-green);
+        }
+
+        /* newsletter */
+        .newsletter-input:focus { outline:none; box-shadow:0 0 0 2px var(--accent-green); }
+
+        @media(max-width:768px){ .hero-gradient{ padding-left:.5rem; padding-right:.5rem; } }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="sticky-header shadow-md">
+    <div class="hidden md:block bg-emerald-900 text-white py-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-xs font-medium">
+            <div class="flex gap-6">
+                <span><i class="fas fa-phone-alt mr-2 text-emerald-300"></i>(11) 99999-9999</span>
+                <span><i class="fas fa-map-marker-alt mr-2 text-emerald-300"></i>Av. Paulista, 1000 — São Paulo</span>
+            </div>
+            <div class="flex gap-4 items-center">
+                <a href="#" class="hover:text-emerald-300 transition"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-emerald-300 transition"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="hover:text-emerald-300 transition"><i class="fab fa-whatsapp"></i></a>
+                <span class="border-l border-emerald-700 pl-4 text-emerald-200">Plantão 24h</span>
+            </div>
+        </div>
+    </div>
+    <nav class="bg-white border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center cursor-pointer gap-2" onclick="showMainContent()">
+                    <div class="w-9 h-9 rounded-custom flex items-center justify-center" style="background:var(--primary-green)">
+                        <i class="fas fa-hand-holding-medical text-white text-sm"></i>
+                    </div>
+                    <span class="text-lg font-bold tracking-tight" style="color:var(--primary-green)">SAÚDE <span class="font-serif-display italic font-normal">Conectada</span></span>
+                </div>
+                <div class="hidden lg:flex space-x-5 text-sm font-medium items-center">
+                    <a href="javascript:void(0)" onclick="showMainContent()" class="text-gray-600 hover:text-green-700 transition">Início</a>
+                    <a href="#servicos" class="text-gray-600 hover:text-green-700 transition">Serviços</a>
+                    <a href="#viver-bem" class="text-gray-600 hover:text-green-700 transition">Viver Bem</a>
+                    <button onclick="showAdmin()" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-4 py-2 rounded-custom text-sm font-semibold transition">
+                        <i class="fas fa-table-columns"></i> Painel Admin
+                    </button>
+                    <button onclick="toggleModal('login-modal',true)" class="text-gray-600 hover:text-green-700 font-semibold border-l pl-4 border-gray-200 transition">Login</button>
+                    <button onclick="toggleModal('agendar-modal',true)" class="btn-primary text-white px-5 py-2 rounded-custom shadow font-semibold">Agendar Agora</button>
+                </div>
+                <button id="menu-toggle" class="lg:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+            </div>
+        </div>
+        <div id="mobile-nav" class="hidden bg-white border-t border-gray-100 p-4 space-y-3 shadow-lg lg:hidden">
+            <a href="javascript:void(0)" onclick="showMainContent()" class="block py-2 text-gray-700">Início</a>
+            <a href="#servicos" class="block py-2 text-gray-700">Serviços</a>
+            <a href="#viver-bem" class="block py-2 text-gray-700">Viver Bem</a>
+            <button onclick="showAdmin()" class="w-full flex items-center justify-center gap-2 py-3 bg-gray-900 text-white font-bold rounded-custom"><i class="fas fa-table-columns"></i>Painel Admin</button>
+            <button onclick="toggleModal('login-modal',true)" class="block py-2 text-gray-700 font-bold w-full text-left">Login</button>
+            <button onclick="toggleModal('agendar-modal',true)" class="w-full py-3 btn-primary text-white font-bold rounded-custom">Agendar Agora</button>
+        </div>
+    </nav>
+</div>
+
+<!-- ══════════════ MODAIS ══════════════ -->
+<div id="login-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-custom shadow-2xl overflow-hidden relative fade-in">
+        <button onclick="toggleModal('login-modal',false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+        <div class="p-8">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-user-circle text-3xl text-green-700"></i></div>
+                <h2 class="text-2xl font-bold font-serif-display">Acesse sua Conta</h2>
+                <p class="text-gray-400 text-sm mt-1">Gerencie seus agendamentos</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div><label class="block text-sm font-semibold text-gray-700 mb-1">E-mail</label><input type="email" required class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50" placeholder="exemplo@email.com"></div>
+                <div><label class="block text-sm font-semibold text-gray-700 mb-1">Senha</label><input type="password" required class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50" placeholder="••••••••"></div>
+                <button type="submit" class="w-full btn-primary text-white py-3 rounded-custom font-bold">Entrar</button>
+                <p class="text-center text-xs text-gray-400">Esqueceu a senha? <a href="#" class="text-green-700 font-semibold hover:underline">Recuperar acesso</a></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="agendar-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-custom shadow-2xl overflow-hidden relative fade-in">
+        <button onclick="toggleModal('agendar-modal',false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+        <div class="p-8 md:p-12">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold font-serif-display">Solicitar Agendamento</h2>
+                <p class="text-gray-400 mt-1">Escolha a melhor data para você.</p>
+            </div>
+            <form id="booking-form" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">Nome Completo</label><input type="text" required class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50" placeholder="Seu nome"></div>
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">WhatsApp</label><input type="tel" required class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50" placeholder="(11) 99999-9999"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">Especialidade</label>
+                        <select id="select-especialidade" class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 bg-gray-50 focus:outline-none">
+                            <option>Clínico Geral</option><option>Pediatria</option><option>Ginecologia</option><option>Odontologia</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">Data Preferencial</label><input type="date" required class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50"></div>
+                </div>
+                <div><label class="block text-sm font-semibold text-gray-700 mb-1">Observações (opcional)</label><textarea rows="2" class="w-full px-4 py-3 rounded-custom border border-gray-200 focus:ring-2 focus:ring-green-400 focus:outline-none bg-gray-50 resize-none" placeholder="Informe sintomas ou observações..."></textarea></div>
+                <button type="submit" class="w-full btn-primary text-white py-4 rounded-custom font-bold text-base">Confirmar Solicitação</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="confirm-modal" class="modal-overlay fixed inset-0 z-[110] bg-black bg-opacity-50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-custom shadow-2xl relative fade-in p-8 text-center">
+        <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-red-500 text-xl"></i></div>
+        <h3 class="text-xl font-bold font-serif-display text-gray-800 mb-2">Cancelar Consulta?</h3>
+        <p class="text-gray-500 text-sm mb-6" id="confirm-msg">Esta ação não pode ser desfeita.</p>
+        <div class="flex gap-3">
+            <button onclick="toggleModal('confirm-modal',false)" class="flex-1 border border-gray-200 text-gray-600 py-2 rounded-custom font-semibold hover:bg-gray-50 transition">Voltar</button>
+            <button id="confirm-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-custom font-bold transition">Sim, cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main id="main-content">
+
+    <!-- ── HERO ── -->
+    <section class="hero-gradient relative min-h-[80vh] flex items-center py-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="max-w-3xl fade-in">
+                <span class="inline-flex items-center gap-2 border border-green-400 border-opacity-40 bg-green-500 bg-opacity-15 text-green-300 text-xs font-semibold px-4 py-1.5 rounded-full mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 pulse-dot"></span> Posto de Saúde Digital
+                </span>
+                <h1 class="font-serif-display text-5xl md:text-6xl lg:text-7xl text-white leading-tight mb-6">
+                    Cuidar de você<br>é nosso <span class="italic text-green-400">compromisso.</span>
+                </h1>
+                <p class="text-gray-300 text-lg md:text-xl mb-10 max-w-xl leading-relaxed">
+                    Consultas, exames e vacinação com profissionais qualificados. Agende agora de forma simples e rápida.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="toggleModal('agendar-modal',true)" class="btn-primary text-white px-9 py-4 rounded-custom font-bold text-base shadow-xl inline-flex items-center gap-2">
+                        Agendar Agora <i class="fas fa-calendar-alt"></i>
+                    </button>
+                    <a href="#servicos" class="inline-flex items-center gap-2 border border-white border-opacity-25 text-white px-9 py-4 rounded-custom font-semibold text-base hover:bg-white hover:bg-opacity-10 transition">
+                        Ver Serviços <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+            </div>
+            <!-- Stat chips -->
+            <div class="mt-16 flex flex-wrap gap-4">
+                <div class="glass-card px-5 py-3 rounded-custom flex items-center gap-3">
+                    <i class="fas fa-stethoscope text-green-400"></i>
+                    <div><p class="text-white font-bold text-lg leading-none">4+</p><p class="text-gray-400 text-xs">Especialidades</p></div>
+                </div>
+                <div class="glass-card px-5 py-3 rounded-custom flex items-center gap-3" style="background:rgba(255,255,255,.08)">
+                    <i class="fas fa-clock text-green-400"></i>
+                    <div><p class="text-white font-bold text-lg leading-none">24h</p><p class="text-gray-400 text-xs">Atendimento</p></div>
+                </div>
+                <div class="glass-card px-5 py-3 rounded-custom flex items-center gap-3" style="background:rgba(255,255,255,.08)">
+                    <i class="fas fa-users text-green-400"></i>
+                    <div><p class="text-white font-bold text-lg leading-none">5k+</p><p class="text-gray-400 text-xs">Pacientes</p></div>
+                </div>
+                <div class="glass-card px-5 py-3 rounded-custom flex items-center gap-3" style="background:rgba(255,255,255,.08)">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <div><p class="text-white font-bold text-lg leading-none">4.9</p><p class="text-gray-400 text-xs">Avaliação</p></div>
+                </div>
+            </div>
+        </div>
+        <!-- Decoração geométrica -->
+        <div class="absolute right-0 top-0 h-full w-1/3 hidden lg:block pointer-events-none overflow-hidden">
+            <div style="position:absolute;top:15%;right:-80px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(82,183,136,.15)"></div>
+            <div style="position:absolute;top:25%;right:-20px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(82,183,136,.2)"></div>
+            <div style="position:absolute;top:38%;right:60px;width:160px;height:160px;border-radius:50%;background:rgba(82,183,136,.08)"></div>
+        </div>
+    </section>
+
+    <!-- ── SERVIÇOS ── -->
+    <section id="servicos" class="py-24" style="background:linear-gradient(160deg,#f0f4f8 0%,#e8f5ee 100%)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="tag-hl mb-3 inline-block">O que oferecemos</span>
+                <h2 class="font-serif-display text-4xl md:text-5xl mb-4" style="color:var(--dark-green)">Nossas Especialidades</h2>
+                <p class="text-gray-500 max-w-xl mx-auto">Clique em uma especialidade para conhecer detalhes, procedimentos e agendar sua consulta.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Clínico Geral -->
+                <button onclick="showService('clinico')" class="soft-card rounded-2xl p-7 text-center group relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-green-400 to-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl"></div>
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl mx-auto mb-5 transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">
+                        <i class="fas fa-user-md text-2xl" style="color:var(--primary-green)"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Clínico Geral</h3>
+                    <p class="text-gray-400 text-xs leading-relaxed mb-5">Sua porta de entrada para a saúde. Prevenção, diagnóstico e acompanhamento contínuo.</p>
+                    <span class="read-more justify-center" style="color:var(--primary-green)">Ver detalhes <i class="fas fa-chevron-right text-xs"></i></span>
+                </button>
+
+                <!-- Pediatria -->
+                <button onclick="showService('pediatria')" class="soft-card rounded-2xl p-7 text-center group relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl"></div>
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl mx-auto mb-5 transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
+                        <i class="fas fa-baby text-2xl text-blue-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Pediatria</h3>
+                    <p class="text-gray-400 text-xs leading-relaxed mb-5">Cuidado especializado para bebês, crianças e adolescentes em todas as fases.</p>
+                    <span class="read-more justify-center text-blue-600">Ver detalhes <i class="fas fa-chevron-right text-xs"></i></span>
+                </button>
+
+                <!-- Ginecologia -->
+                <button onclick="showService('gineco')" class="soft-card rounded-2xl p-7 text-center group relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-pink-400 to-rose-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl"></div>
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl mx-auto mb-5 transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">
+                        <i class="fas fa-venus text-2xl text-pink-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Ginecologia</h3>
+                    <p class="text-gray-400 text-xs leading-relaxed mb-5">Saúde da mulher com acolhimento humanizado em todas as fases da vida.</p>
+                    <span class="read-more justify-center text-pink-600">Ver detalhes <i class="fas fa-chevron-right text-xs"></i></span>
+                </button>
+
+                <!-- Odontologia -->
+                <button onclick="showService('odonto')" class="soft-card rounded-2xl p-7 text-center group relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-teal-400 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl"></div>
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl mx-auto mb-5 transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg,#ccfbf1,#99f6e4)">
+                        <i class="fas fa-tooth text-2xl text-teal-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Odontologia</h3>
+                    <p class="text-gray-400 text-xs leading-relaxed mb-5">Saúde bucal completa: prevenção, restauração, estética e ortodontia.</p>
+                    <span class="read-more justify-center text-teal-600">Ver detalhes <i class="fas fa-chevron-right text-xs"></i></span>
+                </button>
+
+            </div>
+
+            <!-- CTA banner -->
+            <div class="mt-12 rounded-2xl overflow-hidden" style="background:linear-gradient(135deg,var(--dark-green),var(--primary-green))">
+                <div class="px-8 py-7 flex flex-col md:flex-row items-center justify-between gap-5">
+                    <div class="flex items-center gap-5">
+                        <div class="w-12 h-12 bg-white bg-opacity-15 rounded-xl flex items-center justify-center shrink-0">
+                            <i class="fas fa-headset text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-white text-lg">Precisa de orientação?</p>
+                            <p class="text-green-200 text-sm">Nossa equipe está disponível 24h, 7 dias por semana.</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleModal('agendar-modal',true)" class="bg-white text-green-800 px-7 py-3 rounded-xl font-bold hover:bg-green-50 transition whitespace-nowrap shrink-0">
+                        Falar com a equipe
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ VIVER BEM ══════════════ -->
+    <section id="viver-bem" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Cabeçalho -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div>
+                    <span class="tag-hl mb-3 inline-block">Conteúdo exclusivo</span>
+                    <h2 class="font-serif-display text-4xl md:text-5xl" style="color:var(--dark-green)">Dicas para <span class="italic text-green-600">Viver Bem</span></h2>
+                    <p class="text-gray-400 mt-3 max-w-lg">Conteúdos selecionados pela nossa equipe de saúde para melhorar sua qualidade de vida no dia a dia.</p>
+                </div>
+                <a href="#" class="shrink-0 inline-flex items-center gap-2 border border-gray-200 text-gray-600 px-5 py-2.5 rounded-full text-sm font-semibold hover:border-green-400 hover:text-green-700 transition">
+                    Ver todos os artigos <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <!-- MOSAICO -->
+            <div class="mosaic-grid">
+
+                <!-- CARD PRINCIPAL (grande, esquerda) -->
+                <div class="mosaic-main group rounded-2xl overflow-hidden relative cursor-pointer" onclick="">
+                    <img class="news-img group-hover:scale-105 transition-transform duration-500"
+                        src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-1.2.1&auto=format&fit=crop&w=900&q=80"
+                        alt="Alimentação saudável">
+                    <!-- overlay gradiente -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <span class="cat-badge bg-green-500 text-white mb-3"><i class="fas fa-apple-alt"></i> Nutrição</span>
+                        <h3 class="font-serif-display text-white text-2xl leading-tight mb-2">Alimentação anti-inflamatória: o guia completo para começar hoje</h3>
+                        <p class="text-gray-300 text-sm mb-4 leading-relaxed">Descubra quais alimentos combatem a inflamação no organismo e como montar um cardápio funcional sem abrir mão do sabor.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <img src="https://i.pravatar.cc/28?img=47" class="w-7 h-7 rounded-full border-2 border-white" alt="autor">
+                                <span>Dra. Mariana Souza</span>
+                                <span class="mx-1">·</span>
+                                <span>5 min de leitura</span>
+                            </div>
+                            <a href="#" class="read-more text-green-400">Ler mais <i class="fas fa-chevron-right text-xs"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD TOPO MEIO -->
+                <div class="mosaic-top group rounded-2xl overflow-hidden relative cursor-pointer">
+                    <img class="news-img group-hover:scale-105 transition-transform duration-500"
+                        src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                        alt="Treino">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5">
+                        <span class="cat-badge bg-blue-500 text-white mb-2"><i class="fas fa-dumbbell"></i> Treino</span>
+                        <h3 class="font-serif-display text-white text-lg leading-snug mb-1">15 Minutos que Mudam seu Dia</h3>
+                        <a href="#" class="read-more text-blue-300 text-xs">Ler mais <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- CARD BASE MEIO -->
+                <div class="mosaic-bot group rounded-2xl overflow-hidden relative cursor-pointer">
+                    <img class="news-img group-hover:scale-105 transition-transform duration-500"
+                        src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                        alt="Meditação">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5">
+                        <span class="cat-badge bg-purple-500 text-white mb-2"><i class="fas fa-spa"></i> Mente</span>
+                        <h3 class="font-serif-display text-white text-base leading-snug mb-1">Meditação: 5 técnicas para iniciantes</h3>
+                        <a href="#" class="read-more text-purple-300 text-xs">Ler mais <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- CARD DIREITA (grande) -->
+                <div class="mosaic-right group rounded-2xl overflow-hidden relative cursor-pointer">
+                    <img class="news-img group-hover:scale-105 transition-transform duration-500"
+                        src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                        alt="Hidratação">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <span class="cat-badge bg-orange-500 text-white mb-3"><i class="fas fa-tint"></i> Hábito</span>
+                        <h3 class="font-serif-display text-white text-2xl leading-tight mb-2">Hidratação e saúde mental: a conexão que você precisa conhecer</h3>
+                        <p class="text-gray-300 text-sm mb-4 leading-relaxed">Seu cérebro é 75% água. Veja como a hidratação adequada melhora foco, humor e energia durante o dia.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <img src="https://i.pravatar.cc/28?img=12" class="w-7 h-7 rounded-full border-2 border-white" alt="autor">
+                                <span>Dr. Rafael Lima</span>
+                                <span class="mx-1">·</span>
+                                <span>4 min de leitura</span>
+                            </div>
+                            <a href="#" class="read-more text-orange-300">Ler mais <i class="fas fa-chevron-right text-xs"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards extras (linha horizontal) -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+                <a href="#" class="group bg-white border border-gray-100 rounded-2xl overflow-hidden card-shadow hover:shadow-lg transition-shadow flex gap-0 items-stretch">
+                    <img src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
+                        class="w-28 object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" alt="Receita">
+                    <div class="p-4 flex flex-col justify-center">
+                        <span class="cat-badge bg-green-100 text-green-700 mb-2 self-start"><i class="fas fa-utensils"></i> Receita</span>
+                        <p class="font-bold text-gray-800 text-sm leading-snug group-hover:text-green-700 transition">Taça de Iogurte com Frutas Vermelhas</p>
+                        <p class="text-gray-400 text-xs mt-1">Café da manhã em 5 minutos</p>
+                    </div>
+                </a>
+
+                <a href="#" class="group bg-white border border-gray-100 rounded-2xl overflow-hidden card-shadow hover:shadow-lg transition-shadow flex gap-0 items-stretch">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
+                        class="w-28 object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" alt="Sono">
+                    <div class="p-4 flex flex-col justify-center">
+                        <span class="cat-badge bg-indigo-100 text-indigo-700 mb-2 self-start"><i class="fas fa-moon"></i> Sono</span>
+                        <p class="font-bold text-gray-800 text-sm leading-snug group-hover:text-indigo-700 transition">Como dormir melhor em 7 passos</p>
+                        <p class="text-gray-400 text-xs mt-1">Rotina noturna funcional</p>
+                    </div>
+                </a>
+
+                <a href="#" class="group bg-white border border-gray-100 rounded-2xl overflow-hidden card-shadow hover:shadow-lg transition-shadow flex gap-0 items-stretch">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
+                        class="w-28 object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" alt="Vacina">
+                    <div class="p-4 flex flex-col justify-center">
+                        <span class="cat-badge bg-red-100 text-red-700 mb-2 self-start"><i class="fas fa-syringe"></i> Prevenção</span>
+                        <p class="font-bold text-gray-800 text-sm leading-snug group-hover:text-red-700 transition">Vacinas para adultos: quais você precisa?</p>
+                        <p class="text-gray-400 text-xs mt-1">Calendário atualizado 2026</p>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- Newsletter inline -->
+            <div class="mt-12 rounded-2xl p-8 flex flex-col md:flex-row items-center justify-between gap-6"
+                style="background:linear-gradient(135deg,#f0fdf4,#dcfce7); border:1px solid #bbf7d0">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope-open-text text-white text-lg"></i></div>
+                    <div>
+                        <p class="font-bold text-green-900 text-lg">Receba conteúdo de saúde toda semana</p>
+                        <p class="text-green-700 text-sm">Dicas, receitas e novidades do posto diretamente no seu e-mail.</p>
+                    </div>
+                </div>
+                <form class="flex w-full md:w-auto gap-3 shrink-0" onsubmit="event.preventDefault();showFeedback('Inscrição realizada! Bem-vindo(a).')">
+                    <input type="email" required placeholder="seu@email.com" class="newsletter-input flex-1 md:w-56 px-4 py-2.5 rounded-xl border border-green-200 text-gray-700 text-sm focus:outline-none bg-white">
+                    <button type="submit" class="btn-primary text-white px-5 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap">Inscrever</button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<!-- ══════════════ VIEWS DE SERVIÇO ══════════════ -->
+<div id="service-content" class="bg-gray-50 min-h-screen service-view">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button onclick="showMainContent()" class="mb-10 flex items-center gap-2 text-green-700 font-bold hover:underline group">
+            <span class="w-8 h-8 rounded-full bg-green-100 group-hover:bg-green-200 flex items-center justify-center transition"><i class="fas fa-arrow-left text-green-700 text-sm"></i></span>
+            Voltar para o Início
+        </button>
+
+        <!-- Clínico Geral -->
+        <div id="clinico-view" class="service-view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center mb-16">
+                <div>
+                    <span class="tag-hl mb-4 inline-block">Atenção Primária</span>
+                    <h2 class="font-serif-display text-4xl mb-4 text-green-900">Clínico Geral</h2>
+                    <p class="text-gray-500 text-lg mb-6 leading-relaxed">O clínico geral cuida da saúde como um todo. Faz o primeiro atendimento, orienta tratamentos e encaminha para especialistas quando necessário.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-heartbeat text-green-600"></i></div><div><p class="font-bold text-sm text-gray-800">Check-up Anual</p><p class="text-xs text-gray-500 mt-0.5">Avaliação completa do estado de saúde</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-pills text-green-600"></i></div><div><p class="font-bold text-sm text-gray-800">Doenças Crônicas</p><p class="text-xs text-gray-500 mt-0.5">Diabetes, hipertensão e mais</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-file-medical text-green-600"></i></div><div><p class="font-bold text-sm text-gray-800">Solicitação de Exames</p><p class="text-xs text-gray-500 mt-0.5">Pedidos laboratoriais e de imagem</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-notes-medical text-green-600"></i></div><div><p class="font-bold text-sm text-gray-800">Receitas Médicas</p><p class="text-xs text-gray-500 mt-0.5">Prescrições e renovações</p></div></div>
+                    </div>
+                    <div class="bg-green-50 border border-green-100 rounded-xl p-4 flex items-center gap-3 mb-8"><i class="fas fa-clock text-green-600"></i><p class="text-sm text-green-800"><strong>Horário:</strong> Seg–Sex 07h–19h | Sáb 08h–13h</p></div>
+                    <button onclick="toggleModal('agendar-modal',true,'Clínico Geral')" class="btn-primary text-white px-8 py-3 rounded-xl font-bold shadow-lg"><i class="fas fa-calendar-plus mr-2"></i>Agendar com Clínico Geral</button>
+                </div>
+                <div class="relative"><img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl w-full object-cover" style="height:420px" alt="Clínico"><div class="absolute -bottom-5 -left-5 bg-white rounded-xl shadow-xl p-4 flex items-center gap-3"><div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center"><i class="fas fa-star text-yellow-500"></i></div><div><p class="font-bold text-sm text-gray-800">4.9/5</p><p class="text-xs text-gray-500">Avaliação dos pacientes</p></div></div></div>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-5">Nossa Equipe</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="bg-white rounded-xl card-shadow p-5 flex gap-4 items-center"><div class="w-14 h-14 rounded-full bg-green-200 flex items-center justify-center text-green-800 font-bold text-xl shrink-0">DR</div><div><p class="font-bold text-gray-800">Dr. Rafael Lima</p><p class="text-xs text-gray-500">CRM 12345 — Clínica Médica</p><p class="text-xs text-green-600 mt-1 font-semibold">Disponível hoje</p></div></div>
+                <div class="bg-white rounded-xl card-shadow p-5 flex gap-4 items-center"><div class="w-14 h-14 rounded-full bg-green-200 flex items-center justify-center text-green-800 font-bold text-xl shrink-0">DM</div><div><p class="font-bold text-gray-800">Dra. Mariana Souza</p><p class="text-xs text-gray-500">CRM 23456 — Med. de Família</p><p class="text-xs text-green-600 mt-1 font-semibold">Disponível amanhã</p></div></div>
+                <div class="bg-white rounded-xl card-shadow p-5 flex gap-4 items-center"><div class="w-14 h-14 rounded-full bg-green-200 flex items-center justify-center text-green-800 font-bold text-xl shrink-0">DC</div><div><p class="font-bold text-gray-800">Dr. Carlos Neto</p><p class="text-xs text-gray-500">CRM 34567 — Geriatria</p><p class="text-xs text-orange-500 mt-1 font-semibold">Vagas na semana</p></div></div>
+            </div>
+        </div>
+
+        <!-- Pediatria -->
+        <div id="pediatria-view" class="service-view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center mb-16">
+                <div>
+                    <span class="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">Saúde Infantil</span>
+                    <h2 class="font-serif-display text-4xl mb-4 text-blue-900">Pediatria</h2>
+                    <p class="text-gray-500 text-lg mb-6 leading-relaxed">Cuidamos da saúde das crianças desde o nascimento até a adolescência, com atenção humanizada e ambiente acolhedor.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-baby text-blue-600"></i></div><div><p class="font-bold text-sm text-gray-800">Puericultura</p><p class="text-xs text-gray-500 mt-0.5">Acompanhamento do crescimento</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-syringe text-blue-600"></i></div><div><p class="font-bold text-sm text-gray-800">Calendário Vacinal</p><p class="text-xs text-gray-500 mt-0.5">Controle completo das vacinas</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-brain text-blue-600"></i></div><div><p class="font-bold text-sm text-gray-800">Desenvolvimento Neurológico</p><p class="text-xs text-gray-500 mt-0.5">Aprendizado e fala</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-lungs text-blue-600"></i></div><div><p class="font-bold text-sm text-gray-800">Doenças Respiratórias</p><p class="text-xs text-gray-500 mt-0.5">Asma, bronquite e alergias</p></div></div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center gap-3 mb-8"><i class="fas fa-clock text-blue-600"></i><p class="text-sm text-blue-800"><strong>Horário:</strong> Seg–Sáb 08h–18h</p></div>
+                    <button onclick="toggleModal('agendar-modal',true,'Pediatria')" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition"><i class="fas fa-calendar-plus mr-2"></i>Agendar com Pediatria</button>
+                </div>
+                <div class="relative"><img src="https://images.unsplash.com/photo-1631815588090-d4bfec5b1ccb?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl w-full object-cover" style="height:420px" alt="Pediatria"><div class="absolute -bottom-5 -left-5 bg-white rounded-xl shadow-xl p-4 flex items-center gap-3"><div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-child text-blue-500"></i></div><div><p class="font-bold text-sm text-gray-800">0–18 anos</p><p class="text-xs text-gray-500">Faixa etária atendida</p></div></div></div>
+            </div>
+        </div>
+
+        <!-- Ginecologia -->
+        <div id="gineco-view" class="service-view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center mb-16">
+                <div>
+                    <span class="inline-block bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">Saúde da Mulher</span>
+                    <h2 class="font-serif-display text-4xl mb-4 text-pink-900">Ginecologia</h2>
+                    <p class="text-gray-500 text-lg mb-6 leading-relaxed">Atendimento completo e humanizado para a saúde da mulher em todas as fases da vida, do primeiro exame preventivo ao acompanhamento na menopausa.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-pink-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-microscope text-pink-600"></i></div><div><p class="font-bold text-sm text-gray-800">Papanicolau</p><p class="text-xs text-gray-500 mt-0.5">Prevenção do câncer cervical</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-pink-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-baby-carriage text-pink-600"></i></div><div><p class="font-bold text-sm text-gray-800">Pré-natal</p><p class="text-xs text-gray-500 mt-0.5">Acompanhamento da gestação</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-pink-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-venus text-pink-600"></i></div><div><p class="font-bold text-sm text-gray-800">Planejamento Familiar</p><p class="text-xs text-gray-500 mt-0.5">Métodos contraceptivos</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-pink-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-ribbon text-pink-600"></i></div><div><p class="font-bold text-sm text-gray-800">Saúde Preventiva</p><p class="text-xs text-gray-500 mt-0.5">Mamografia e ultrassonografia</p></div></div>
+                    </div>
+                    <div class="bg-pink-50 border border-pink-100 rounded-xl p-4 flex items-center gap-3 mb-8"><i class="fas fa-shield-alt text-pink-600"></i><p class="text-sm text-pink-800"><strong>Ambiente seguro e acolhedor.</strong> Toda consulta é realizada com privacidade e respeito.</p></div>
+                    <button onclick="toggleModal('agendar-modal',true,'Ginecologia')" class="bg-pink-600 hover:bg-pink-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition"><i class="fas fa-calendar-plus mr-2"></i>Agendar com Ginecologia</button>
+                </div>
+                <div class="relative"><img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl w-full object-cover" style="height:420px" alt="Ginecologia"><div class="absolute -bottom-5 -left-5 bg-white rounded-xl shadow-xl p-4 flex items-center gap-3"><div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center"><i class="fas fa-heart text-pink-500"></i></div><div><p class="font-bold text-sm text-gray-800">Atendimento humanizado</p><p class="text-xs text-gray-500">Para todas as idades</p></div></div></div>
+            </div>
+        </div>
+
+        <!-- Odontologia -->
+        <div id="odonto-view" class="service-view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center mb-16">
+                <div>
+                    <span class="inline-block bg-teal-100 text-teal-700 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">Saúde Bucal</span>
+                    <h2 class="font-serif-display text-4xl mb-4 text-teal-900">Odontologia</h2>
+                    <p class="text-gray-500 text-lg mb-6 leading-relaxed">Do sorriso preventivo à estética avançada. Tratamentos modernos com tecnologia de ponta, priorizando conforto e saúde bucal de toda a família.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-tooth text-teal-600"></i></div><div><p class="font-bold text-sm text-gray-800">Limpeza e Profilaxia</p><p class="text-xs text-gray-500 mt-0.5">Remoção de tártaro e polimento</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-magic text-teal-600"></i></div><div><p class="font-bold text-sm text-gray-800">Clareamento Dental</p><p class="text-xs text-gray-500 mt-0.5">Técnica a laser</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-align-center text-teal-600"></i></div><div><p class="font-bold text-sm text-gray-800">Ortodontia</p><p class="text-xs text-gray-500 mt-0.5">Fixos, móveis e invisalign</p></div></div>
+                        <div class="bg-white rounded-xl p-4 card-shadow flex gap-3 items-start"><div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-plug text-teal-600"></i></div><div><p class="font-bold text-sm text-gray-800">Implantes Dentários</p><p class="text-xs text-gray-500 mt-0.5">Soluções fixas e duradouras</p></div></div>
+                    </div>
+                    <div class="bg-teal-50 border border-teal-100 rounded-xl p-4 flex items-center gap-3 mb-8"><i class="fas fa-child text-teal-600"></i><p class="text-sm text-teal-800"><strong>Odontopediatria disponível!</strong> Ambiente preparado para crianças.</p></div>
+                    <button onclick="toggleModal('agendar-modal',true,'Odontologia')" class="bg-teal-600 hover:bg-teal-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition"><i class="fas fa-calendar-plus mr-2"></i>Agendar com Odontologia</button>
+                </div>
+                <div class="relative"><img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl w-full object-cover" style="height:420px" alt="Odontologia"><div class="absolute -bottom-5 -left-5 bg-white rounded-xl shadow-xl p-4 flex items-center gap-3"><div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center"><i class="fas fa-smile text-teal-500"></i></div><div><p class="font-bold text-sm text-gray-800">Tecnologia de ponta</p><p class="text-xs text-gray-500">Raio-X digital e laser</p></div></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ PAINEL ADMIN ══════════════ -->
+<div id="admin-panel" class="min-h-screen bg-gray-100">
+    <div class="bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-green-600 rounded-custom flex items-center justify-center"><i class="fas fa-table-columns text-white"></i></div>
+                <div><h1 class="text-xl font-bold">Painel Administrativo</h1><p class="text-gray-400 text-xs">Posto de Saúde — Gestão de Agendamentos</p></div>
+            </div>
+            <button onclick="showMainContent()" class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-custom text-sm font-semibold transition self-start sm:self-auto"><i class="fas fa-arrow-left"></i>Voltar ao Site</button>
+        </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+            <div class="bg-white rounded-custom card-shadow p-5 flex items-center gap-4 border-l-4 border-green-500"><div class="w-12 h-12 bg-green-100 rounded-custom flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-green-600 text-xl"></i></div><div><p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Agendadas</p><p class="text-3xl font-extrabold text-green-600" id="adm-total-agendadas">0</p><p class="text-xs text-gray-400">Próximas consultas</p></div></div>
+            <div class="bg-white rounded-custom card-shadow p-5 flex items-center gap-4 border-l-4 border-red-400"><div class="w-12 h-12 bg-red-100 rounded-custom flex items-center justify-center shrink-0"><i class="fas fa-calendar-times text-red-500 text-xl"></i></div><div><p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Canceladas</p><p class="text-3xl font-extrabold text-red-500" id="adm-total-canceladas">0</p><p class="text-xs text-gray-400">Neste mês</p></div></div>
+            <div class="bg-white rounded-custom card-shadow p-5 flex items-center gap-4 border-l-4 border-blue-400"><div class="w-12 h-12 bg-blue-100 rounded-custom flex items-center justify-center shrink-0"><i class="fas fa-stethoscope text-blue-600 text-xl"></i></div><div><p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Status</p><div class="flex items-center gap-2 mt-1"><span class="w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot inline-block"></span><span class="text-sm font-bold text-gray-700">Normal</span></div><p class="text-xs text-gray-400">Espera média: <strong>12 min</strong></p></div></div>
+        </div>
+        <div class="bg-white rounded-custom card-shadow p-5 mb-6">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide mb-4 flex items-center gap-2"><i class="fas fa-filter text-green-600"></i>Filtros</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="relative"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i><input id="filtro-busca" type="text" placeholder="Buscar paciente..." oninput="aplicarFiltros()" class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-custom focus:ring-2 focus:ring-green-500 focus:outline-none"></div>
+                <select id="filtro-especialidade" onchange="aplicarFiltros()" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-custom focus:ring-2 focus:ring-green-500 bg-white focus:outline-none"><option value="">Todas as Especialidades</option><option>Clínico Geral</option><option>Pediatria</option><option>Ginecologia</option><option>Odontologia</option></select>
+                <select id="filtro-status" onchange="aplicarFiltros()" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-custom focus:ring-2 focus:ring-green-500 bg-white focus:outline-none"><option value="">Todos os Status</option><option value="agendada">Agendada</option><option value="cancelada">Cancelada</option><option value="concluida">Concluída</option></select>
+                <button onclick="limparFiltros()" class="flex items-center justify-center gap-2 border border-gray-300 text-gray-600 px-4 py-2.5 rounded-custom text-sm font-semibold hover:bg-gray-50 transition"><i class="fas fa-times-circle text-gray-400"></i>Limpar Filtros</button>
+            </div>
+        </div>
+        <div class="bg-white rounded-custom card-shadow overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-gray-100 gap-3">
+                <h3 class="text-base font-bold text-gray-800 flex items-center gap-2"><i class="fas fa-list text-green-600"></i>Agendamentos</h3>
+                <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-semibold"><span id="adm-total-exibidas">0</span> resultado(s)</span>
+            </div>
+            <div class="overflow-x-auto hidden md:block">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                        <tr><th class="px-5 py-3">Paciente</th><th class="px-5 py-3">Especialidade</th><th class="px-5 py-3">Data</th><th class="px-5 py-3">Horário</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Ação</th></tr>
+                    </thead>
+                    <tbody id="adm-tabela-body" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+            <div id="adm-cards-mobile" class="md:hidden divide-y divide-gray-100"></div>
+            <div class="px-5 py-3 text-xs text-gray-400 border-t border-gray-100 text-right bg-gray-50">Total: <span id="adm-total-exibidas-footer">0</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ RODAPÉ ══════════════ -->
+<footer class="bg-gray-900 text-white">
+    <div class="bg-green-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div><h3 class="text-xl font-bold font-serif-display mb-1">Fique por dentro das novidades</h3><p class="text-green-200 text-sm">Dicas de saúde, campanhas de vacinação e muito mais.</p></div>
+            <form class="flex w-full md:w-auto gap-3" onsubmit="event.preventDefault();showFeedback('Inscrição realizada com sucesso!')">
+                <input type="email" required placeholder="Seu melhor e-mail" class="newsletter-input flex-1 md:w-72 px-4 py-3 rounded-custom text-gray-800 text-sm focus:outline-none">
+                <button type="submit" class="bg-white text-green-800 px-5 py-3 rounded-custom font-bold text-sm hover:bg-green-50 transition whitespace-nowrap">Inscrever-se</button>
+            </form>
+        </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
+            <div class="lg:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-9 h-9 rounded-custom flex items-center justify-center bg-green-600"><i class="fas fa-hand-holding-medical text-white text-sm"></i></div>
+                    <span class="text-lg font-bold">SAÚDE <span class="font-serif-display italic font-normal text-green-400">Conectada</span></span>
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed mb-5 max-w-sm">Um posto de saúde que combina tecnologia e cuidado humano. Acesso fácil e rápido a serviços de qualidade para toda a família.</p>
+                <div class="flex gap-3">
+                    <a href="#" class="w-9 h-9 bg-gray-700 hover:bg-green-600 rounded-custom flex items-center justify-center transition"><i class="fab fa-instagram text-sm"></i></a>
+                    <a href="#" class="w-9 h-9 bg-gray-700 hover:bg-green-600 rounded-custom flex items-center justify-center transition"><i class="fab fa-facebook text-sm"></i></a>
+                    <a href="#" class="w-9 h-9 bg-gray-700 hover:bg-green-600 rounded-custom flex items-center justify-center transition"><i class="fab fa-whatsapp text-sm"></i></a>
+                    <a href="#" class="w-9 h-9 bg-gray-700 hover:bg-green-600 rounded-custom flex items-center justify-center transition"><i class="fab fa-youtube text-sm"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-5 text-green-400 text-sm uppercase tracking-wide">Especialidades</h4>
+                <ul class="text-gray-400 space-y-3 text-sm">
+                    <li><a href="javascript:void(0)" onclick="showService('clinico')" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Clínico Geral</a></li>
+                    <li><a href="javascript:void(0)" onclick="showService('pediatria')" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Pediatria</a></li>
+                    <li><a href="javascript:void(0)" onclick="showService('gineco')" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Ginecologia</a></li>
+                    <li><a href="javascript:void(0)" onclick="showService('odonto')" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Odontologia</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-5 text-green-400 text-sm uppercase tracking-wide">Links Úteis</h4>
+                <ul class="text-gray-400 space-y-3 text-sm">
+                    <li><a href="javascript:void(0)" onclick="showMainContent()" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Início</a></li>
+                    <li><a href="#viver-bem" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Dicas de Saúde</a></li>
+                    <li><a href="javascript:void(0)" onclick="toggleModal('agendar-modal',true)" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Agendar Consulta</a></li>
+                    <li><a href="javascript:void(0)" onclick="showAdmin()" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Painel Admin</a></li>
+                    <li><a href="#" class="hover:text-green-400 flex items-center gap-2 transition"><i class="fas fa-chevron-right text-xs text-green-700"></i>Política de Privacidade</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-5 text-green-400 text-sm uppercase tracking-wide">Contato</h4>
+                <ul class="text-gray-400 space-y-4 text-sm">
+                    <li class="flex items-start gap-3"><i class="fas fa-map-marker-alt text-green-500 mt-0.5 shrink-0"></i><span>Av. Paulista, 1000<br>Bela Vista, São Paulo — SP</span></li>
+                    <li class="flex items-center gap-3"><i class="fas fa-phone text-green-500 shrink-0"></i>(11) 99999-9999</li>
+                    <li class="flex items-center gap-3"><i class="fab fa-whatsapp text-green-500 shrink-0"></i>(11) 98888-8888</li>
+                    <li class="flex items-center gap-3"><i class="fas fa-envelope text-green-500 shrink-0"></i>contato@saudeconectada.com.br</li>
+                    <li class="flex items-start gap-3"><i class="fas fa-clock text-green-500 mt-0.5 shrink-0"></i><span>Seg–Sex: 07h–19h<br>Sáb: 08h–13h<br><span class="text-green-400 font-semibold">Plantão 24h (urgências)</span></span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <p>© 2026 Saúde Conectada. Todos os direitos reservados.</p>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-green-400 transition">Termos de Uso</a>
+                <span>·</span><a href="#" class="hover:text-green-400 transition">Privacidade</a>
+                <span>·</span><a href="#" class="hover:text-green-400 transition">Cookies</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ══════════════ JS ══════════════ -->
+<script>
+const menuToggle = document.getElementById('menu-toggle');
+const mobileNav  = document.getElementById('mobile-nav');
+
+const consultas = [
+    {id:1,  paciente:"Maria Oliveira",   especialidade:"Clínico Geral", data:"10/04/2026",horario:"09:00",status:"agendada"},
+    {id:2,  paciente:"João Silva",       especialidade:"Odontologia",   data:"11/04/2026",horario:"10:30",status:"agendada"},
+    {id:3,  paciente:"Ana Costa",        especialidade:"Ginecologia",   data:"12/04/2026",horario:"14:00",status:"agendada"},
+    {id:4,  paciente:"Carlos Mendes",    especialidade:"Clínico Geral", data:"13/04/2026",horario:"08:00",status:"agendada"},
+    {id:5,  paciente:"Fernanda Lima",    especialidade:"Pediatria",     data:"05/04/2026",horario:"11:00",status:"cancelada"},
+    {id:6,  paciente:"Roberto Santos",   especialidade:"Clínico Geral", data:"02/04/2026",horario:"15:00",status:"cancelada"},
+    {id:7,  paciente:"Luciana Ferreira", especialidade:"Odontologia",   data:"28/03/2026",horario:"09:30",status:"concluida"},
+    {id:8,  paciente:"Paulo Rodrigues",  especialidade:"Ginecologia",   data:"25/03/2026",horario:"07:30",status:"concluida"},
+    {id:9,  paciente:"Camila Torres",    especialidade:"Pediatria",     data:"14/04/2026",horario:"13:00",status:"agendada"},
+    {id:10, paciente:"Diego Almeida",    especialidade:"Odontologia",   data:"15/04/2026",horario:"16:00",status:"agendada"},
+];
+const statusCfg={
+    agendada: {label:"Agendada", bg:"bg-green-100",text:"text-green-800",dot:"bg-green-500"},
+    cancelada:{label:"Cancelada",bg:"bg-red-100",  text:"text-red-700",  dot:"bg-red-500"},
+    concluida:{label:"Concluída",bg:"bg-blue-100", text:"text-blue-800", dot:"bg-blue-500"},
+};
+function hideAll(){
+    document.getElementById('main-content').style.display='none';
+    document.getElementById('service-content').classList.remove('active');
+    document.getElementById('admin-panel').classList.remove('active');
+    mobileNav.classList.add('hidden');
+}
+function showMainContent(){ hideAll(); document.getElementById('main-content').style.display='block'; window.scrollTo(0,0); }
+function showService(t){
+    hideAll();
+    document.getElementById('service-content').classList.add('active');
+    document.querySelectorAll('#service-content .service-view').forEach(v=>v.classList.remove('active'));
+    document.getElementById(t+'-view').classList.add('active');
+    window.scrollTo(0,0);
+}
+function showAdmin(){ hideAll(); document.getElementById('admin-panel').classList.add('active'); atualizarContadores(); aplicarFiltros(); window.scrollTo(0,0); }
+function toggleModal(id,show,specialty=null){
+    const m=document.getElementById(id);
+    if(show){ m.classList.add('active'); document.body.style.overflow='hidden'; if(specialty)document.getElementById('select-especialidade').value=specialty; }
+    else { m.classList.remove('active'); document.body.style.overflow='auto'; }
+}
+window.addEventListener('click',e=>{ if(e.target.classList.contains('modal-overlay')){ e.target.classList.remove('active'); document.body.style.overflow='auto'; } });
+function atualizarContadores(){
+    document.getElementById('adm-total-agendadas').textContent=consultas.filter(c=>c.status==='agendada').length;
+    document.getElementById('adm-total-canceladas').textContent=consultas.filter(c=>c.status==='cancelada').length;
+}
+function getListaFiltrada(){
+    const b=document.getElementById('filtro-busca').value.toLowerCase().trim();
+    const e=document.getElementById('filtro-especialidade').value;
+    const s=document.getElementById('filtro-status').value;
+    return consultas.filter(c=>(!b||c.paciente.toLowerCase().includes(b))&&(!e||c.especialidade===e)&&(!s||c.status===s));
+}
+function aplicarFiltros(){
+    const lista=getListaFiltrada(); const n=lista.length;
+    document.getElementById('adm-total-exibidas').textContent=n;
+    document.getElementById('adm-total-exibidas-footer').textContent=n;
+    renderTabelaAdmin(lista); renderCardsAdmin(lista);
+}
+function limparFiltros(){ document.getElementById('filtro-busca').value=''; document.getElementById('filtro-especialidade').value=''; document.getElementById('filtro-status').value=''; aplicarFiltros(); }
+function renderTabelaAdmin(lista){
+    const tbody=document.getElementById('adm-tabela-body');
+    if(!lista.length){ tbody.innerHTML='<tr><td colspan="6" class="px-5 py-12 text-center text-gray-400"><i class="fas fa-search mr-2"></i>Nenhuma consulta encontrada.</td></tr>'; return; }
+    tbody.innerHTML=lista.map(c=>{
+        const s=statusCfg[c.status];
+        const a=c.status==='agendada'?`<button onclick="pedirCancelamento(${c.id})" class="text-xs text-red-600 border border-red-300 px-3 py-1.5 rounded-custom hover:bg-red-50 transition font-semibold"><i class="fas fa-ban mr-1"></i>Cancelar</button>`:'<span class="text-xs text-gray-300">—</span>';
+        return `<tr class="hover:bg-gray-50 transition-colors"><td class="px-5 py-4 font-semibold text-gray-800"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-xs font-bold">${c.paciente.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>${c.paciente}</div></td><td class="px-5 py-4 text-gray-600">${c.especialidade}</td><td class="px-5 py-4 text-gray-600 whitespace-nowrap"><i class="far fa-calendar text-gray-400 mr-1"></i>${c.data}</td><td class="px-5 py-4 text-gray-600 whitespace-nowrap"><i class="far fa-clock text-gray-400 mr-1"></i>${c.horario}</td><td class="px-5 py-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${s.bg} ${s.text}"><span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${s.label}</span></td><td class="px-5 py-4 text-right">${a}</td></tr>`;
+    }).join('');
+}
+function renderCardsAdmin(lista){
+    const c2=document.getElementById('adm-cards-mobile');
+    if(!lista.length){ c2.innerHTML='<div class="px-5 py-12 text-center text-gray-400"><i class="fas fa-search mr-2"></i>Nenhuma consulta encontrada.</div>'; return; }
+    c2.innerHTML=lista.map(c=>{
+        const s=statusCfg[c.status];
+        const a=c.status==='agendada'?`<button onclick="pedirCancelamento(${c.id})" class="w-full mt-3 text-sm text-red-600 border border-red-300 py-2 rounded-custom hover:bg-red-50 transition font-semibold"><i class="fas fa-ban mr-1"></i>Cancelar</button>`:'';
+        return `<div class="p-4"><div class="flex items-start justify-between gap-3 mb-3"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm font-bold">${c.paciente.split(' ').map(n=>n[0]).slice(0,2).join('')}</div><div><p class="font-bold text-gray-800 text-sm">${c.paciente}</p><p class="text-xs text-gray-500">${c.especialidade}</p></div></div><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${s.bg} ${s.text} shrink-0"><span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${s.label}</span></div><div class="grid grid-cols-2 gap-2 text-xs text-gray-500"><div class="flex items-center gap-1.5 bg-gray-50 rounded p-2"><i class="far fa-calendar text-gray-400"></i>${c.data}</div><div class="flex items-center gap-1.5 bg-gray-50 rounded p-2"><i class="far fa-clock text-gray-400"></i>${c.horario}</div></div>${a}</div>`;
+    }).join('');
+}
+let idParaCancelar=null;
+function pedirCancelamento(id){
+    const c=consultas.find(x=>x.id===id); if(!c)return;
+    idParaCancelar=id;
+    document.getElementById('confirm-msg').textContent=`Deseja cancelar a consulta de ${c.paciente} em ${c.data} às ${c.horario}?`;
+    toggleModal('confirm-modal',true);
+    document.getElementById('confirm-btn').onclick=()=>{ executarCancelamento(idParaCancelar); toggleModal('confirm-modal',false); };
+}
+function executarCancelamento(id){
+    const idx=consultas.findIndex(c=>c.id===id);
+    if(idx!==-1){ const nome=consultas[idx].paciente; consultas[idx].status='cancelada'; atualizarContadores(); aplicarFiltros(); showFeedback(`Consulta de ${nome} cancelada com sucesso.`); }
+}
+function showFeedback(msg){
+    const el=document.createElement('div');
+    el.className="fixed bottom-5 right-5 bg-green-700 text-white px-5 py-4 rounded-2xl shadow-2xl z-[200] border-l-4 border-green-300 fade-in max-w-xs text-sm";
+    el.innerHTML=`<strong>Sucesso!</strong> ${msg}`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+}
+function handleLogin(e){ e.preventDefault(); toggleModal('login-modal',false); showFeedback("Login realizado com sucesso!"); }
+menuToggle.addEventListener('click',()=>mobileNav.classList.toggle('hidden'));
+document.getElementById('booking-form').addEventListener('submit',e=>{ e.preventDefault(); toggleModal('agendar-modal',false); showFeedback("Agendamento solicitado com sucesso!"); e.target.reset(); });
+</script>
+</body>
+</html>
